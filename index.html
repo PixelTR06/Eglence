@@ -2,10 +2,198 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Eğlence Sitem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eğlence - Taş Kağıt Makas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 450px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    h1 { font-size: 24px; margin-bottom: 10px; color: #00d2ff; }
+    .mode-select, .level-select {
+      margin: 15px 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #3a3a55;
+      color: white;
+      border: 2px solid transparent;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button.active {
+      background: #00d2ff;
+      color: #1e1e2f;
+      font-weight: bold;
+    }
+    .choices {
+      display: flex;
+      justify-content: space-around;
+      margin: 25px 0;
+    }
+    .choice-btn {
+      font-size: 36px;
+      padding: 15px 20px;
+      background: #2c2c44;
+      border-radius: 15px;
+    }
+    .choice-btn:active { transform: scale(0.92); }
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(0,0,0,0.25);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    #status {
+      font-size: 18px;
+      font-weight: bold;
+      min-height: 50px;
+      margin: 15px 0;
+      color: #ffd166;
+    }
+    #detail { font-size: 14px; color: #ccc; margin-bottom: 10px; }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; margin-top: 50px; background-color: #f0f8ff;">
-  <h1>Eğlence Dünyasına Hoş Geldin!</h1>
-  <p>Bu site artık yayında.</p>
+<body>
+
+<div class="container">
+  <h1>✊ ✋ ✌️ Taş Kağıt Makas</h1>
+
+  <div class="mode-select">
+    <button id="btnBot" class="active" onclick="setMode('bot')">🤖 Bota Karşı</button>
+    <button id="btnPvp" onclick="setMode('pvp')">👥 2 Kişilik (Aynı Cihaz)</button>
+  </div>
+
+  <div id="levelBox" class="level-select">
+    <button id="lvl1" class="active" onclick="setLevel(1)">Kolay Bot</button>
+    <button id="lvl2" onclick="setLevel(2)">Orta Bot</button>
+    <button id="lvl3" onclick="setLevel(3)">Zor Bot (Zihin Okuyan)</button>
+  </div>
+
+  <div class="scoreboard">
+    <div><span id="p1Name">Sen</span>: <strong id="p1Score">0</strong></div>
+    <div><span id="p2Name">Bot</span>: <strong id="p2Score">0</strong></div>
+  </div>
+
+  <div id="status">Hamleni seç!</div>
+  <div id="detail"></div>
+
+  <div class="choices">
+    <button class="choice-btn" onclick="play('tas')">✊</button>
+    <button class="choice-btn" onclick="play('kagit')">✋</button>
+    <button class="choice-btn" onclick="play('makas')">✌️</button>
+  </div>
+
+  <button onclick="resetGame()" style="background:#ff4d6d; width:100%;">Skoru Sıfırla</button>
+</div>
+
+<script>
+  let mode = 'bot';
+  let level = 1;
+  let p1Score = 0, p2Score = 0;
+  let lastPlayerMove = null;
+  let pvpTurn = 1;
+  let p1Choice = null;
+
+  const icons = { tas: '✊ Taş', kagit: '✋ Kağıt', makas: '✌️ Makas' };
+  const counter = { tas: 'kagit', kagit: 'makas', makas: 'tas' };
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('btnBot').classList.toggle('active', m === 'bot');
+    document.getElementById('btnPvp').classList.toggle('active', m === 'pvp');
+    document.getElementById('levelBox').style.display = m === 'bot' ? 'flex' : 'none';
+    document.getElementById('p1Name').innerText = m === 'bot' ? 'Sen' : '1. Oyuncu';
+    document.getElementById('p2Name').innerText = m === 'bot' ? 'Bot' : '2. Oyuncu';
+    resetGame();
+  }
+
+  function setLevel(l) {
+    level = l;
+    [1, 2, 3].forEach(i => document.getElementById('lvl' + i).classList.toggle('active', i === l));
+    resetGame();
+  }
+
+  function getBotMove(playerMove) {
+    const moves = ['tas', 'kagit', 'makas'];
+    if (level === 1) {
+      // Kolay: Tamamen rastgele ama %30 ihtimalle kaybeden hamle
+      if (Math.random() < 0.3) return moves.find(m => counter[m] === playerMove);
+      return moves[Math.floor(Math.random() * 3)];
+    } else if (level === 2) {
+      // Orta: Tamamen dengeli rastgele
+      return moves[Math.floor(Math.random() * 3)];
+    } else {
+      // Zor: Senin son hamleni analiz eder ve %65 ihtimalle hamleni bozar
+      if (Math.random() < 0.65) return counter[playerMove];
+      return moves[Math.floor(Math.random() * 3)];
+    }
+  }
+
+  function play(choice) {
+    if (mode === 'bot') {
+      const botChoice = getBotMove(choice);
+      resolveRound(choice, botChoice, 'Sen', 'Bot');
+    } else {
+      if (pvpTurn === 1) {
+        p1Choice = choice;
+        pvpTurn = 2;
+        document.getElementById('status').innerText = "1. Oyuncu seçti! Şimdi telefonu 2. Oyuncuya ver.";
+        document.getElementById('detail').innerText = "Seçim gizlendi 🔒";
+      } else {
+        resolveRound(p1Choice, choice, '1. Oyuncu', '2. Oyuncu');
+        pvpTurn = 1;
+        p1Choice = null;
+      }
+    }
+  }
+
+  function resolveRound(c1, c2, name1, name2) {
+    document.getElementById('detail').innerText = `${name1}: ${icons[c1]}  vs  ${name2}: ${icons[c2]}`;
+    if (c1 === c2) {
+      document.getElementById('status').innerText = "🤝 Berabere!";
+    } else if (counter[c2] === c1) {
+      p1Score++;
+      document.getElementById('p1Score').innerText = p1Score;
+      document.getElementById('status').innerText = `🎉 ${name1} Kazandı!`;
+    } else {
+      p2Score++;
+      document.getElementById('p2Score').innerText = p2Score;
+      document.getElementById('status').innerText = `🔥 ${name2} Kazandı!`;
+    }
+  }
+
+  function resetGame() {
+    p1Score = 0; p2Score = 0; pvpTurn = 1; p1Choice = null;
+    document.getElementById('p1Score').innerText = '0';
+    document.getElementById('p2Score').innerText = '0';
+    document.getElementById('detail').innerText = '';
+    document.getElementById('status').innerText = mode === 'bot' ? 'Hamleni seç!' : '1. Oyuncu hamlesini seçsin!';
+  }
+</script>
+
 </body>
 </html>
+
