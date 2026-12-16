@@ -1,264 +1,133 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eğlence Oyun Merkezi</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #161623, #24243e);
-      color: white;
-      margin: 0;
-      padding: 15px;
-      text-align: center;
-      min-height: 100vh;
-    }
-    h1 { color: #00d2ff; margin-bottom: 15px; font-size: 24px; }
-    .menu-grid {
-      display: flex;
-      gap: 12px;
-      max-width: 500px;
-      margin: 0 auto 20px auto;
-    }
-    .game-card {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 18px 10px;
-      cursor: pointer;
-    }
-    .game-card.active {
-      border-color: #00d2ff;
-      background: rgba(0, 210, 255, 0.18);
-    }
-    .game-card .icon { font-size: 32px; display: block; margin-bottom: 8px; }
-    .game-card .title { font-weight: bold; font-size: 15px; }
-    .game-panel {
-      display: none;
-      max-width: 500px;
-      margin: auto;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 20px;
-      border-radius: 16px;
-    }
-    .game-panel.active { display: block; }
-    button {
-      background: #3a3a55;
-      color: white;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button.active { background: #00d2ff; color: #161623; font-weight: bold; }
-    .row { display: flex; justify-content: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-    .scoreboard {
-      display: flex; justify-content: space-around;
-      background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; font-size: 17px;
-    }
-    .choices { display: flex; justify-content: space-around; margin: 20px 0; }
-    .choice-btn { font-size: 34px; padding: 14px 18px; background: #2c2c44; border-radius: 14px; }
-    #status { font-size: 18px; font-weight: bold; color: #ffd166; min-height: 28px; margin-top: 12px; }
-    #detail { font-size: 14px; color: #ccc; min-height: 20px; }
-    canvas {
-      background: #ffffff;
-      border-radius: 12px;
-      width: 100%;
-      height: 300px;
-      touch-action: none;
-      display: block;
-      margin: 12px 0;
-    }
-    .color-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid white; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eglence Merkezi</title>
+<style>
+  body { font-family: sans-serif; background: #161623; color: #fff; text-align: center; margin: 0; padding: 12px; }
+  .tabs { display: flex; gap: 10px; max-width: 480px; margin: 0 auto 15px; }
+  .tab { flex: 1; padding: 14px; background: #2c2c44; border-radius: 12px; font-weight: bold; cursor: pointer; border: 2px solid transparent; }
+  .tab.active { border-color: #00d2ff; background: #1e3a5f; }
+  .box { display: none; max-width: 480px; margin: auto; background: #222236; padding: 15px; border-radius: 14px; }
+  .box.active { display: block; }
+  button { padding: 10px 14px; border: none; border-radius: 8px; background: #3a3a55; color: #fff; font-weight: bold; margin: 3px; cursor: pointer; }
+  button.on { background: #00d2ff; color: #000; }
+  .big { font-size: 32px; padding: 12px 18px; }
+  #grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; background: #444; width: 100%; aspect-ratio: 1; margin: 12px 0; touch-action: none; }
+  .px { background: #fff; width: 100%; height: 100%; }
+  .c { width: 28px; height: 28px; border-radius: 50%; display: inline-block; border: 2px solid #fff; margin: 2px; }
+</style>
 </head>
 <body>
 
-  <h1>🎮 Eğlence Dünyası</h1>
+<div class="tabs">
+  <div id="t1" class="tab active" onclick="ac(1)">✊ Taş Kağıt Makas</div>
+  <div id="t2" class="tab" onclick="ac(2)">🎨 Piksel Tahtası</div>
+</div>
 
-  <div class="menu-grid">
-    <div id="cardRps" class="game-card active" onclick="openGame('rps')">
-      <span class="icon">✊✋✌️</span>
-      <span class="title">Taş Kağıt Makas</span>
-    </div>
-    <div id="cardDraw" class="game-card" onclick="openGame('draw')">
-      <span class="icon">🎨🖌️</span>
-      <span class="title">Çizim Tahtası</span>
-    </div>
+<div id="b1" class="box active">
+  <div>
+    <button id="m1" class="on" onclick="mod(1)">Bot</button>
+    <button id="m2" onclick="mod(2)">2 Kişi</button>
   </div>
-
-  <div id="panelRps" class="game-panel active">
-    <div class="row">
-      <button id="btnBot" class="active" onclick="setMode('bot')">🤖 Bota Karşı</button>
-      <button id="btnPvp" onclick="setMode('pvp')">👥 2 Kişilik</button>
-    </div>
-    <div id="levelBox" class="row">
-      <button id="lvl1" class="active" onclick="setLevel(1)">Kolay</button>
-      <button id="lvl2" onclick="setLevel(2)">Orta</button>
-      <button id="lvl3" onclick="setLevel(3)">Zor</button>
-    </div>
-    <div class="scoreboard">
-      <div><span id="p1Name">Sen</span>: <strong id="p1Score">0</strong></div>
-      <div><span id="p2Name">Bot</span>: <strong id="p2Score">0</strong></div>
-    </div>
-    <div id="status">Hamleni seç!</div>
-    <div id="detail"></div>
-    <div class="choices">
-      <button class="choice-btn" onclick="play('tas')">✊</button>
-      <button class="choice-btn" onclick="play('kagit')">✋</button>
-      <button class="choice-btn" onclick="play('makas')">✌️</button>
-    </div>
-    <button onclick="resetGame()" style="background:#ff4d6d; width:100%;">Skoru Sıfırla</button>
+  <div id="lv">
+    <button id="l1" class="on" onclick="sev(1)">Kolay</button>
+    <button id="l2" onclick="sev(2)">Orta</button>
+    <button id="l3" onclick="sev(3)">Zor</button>
   </div>
-
-  <div id="panelDraw" class="game-panel">
-    <div class="row" style="align-items: center;">
-      <div class="color-dot" style="background:#000000" onclick="setColor('#000000')"></div>
-      <div class="color-dot" style="background:#ff3b30" onclick="setColor('#ff3b30')"></div>
-      <div class="color-dot" style="background:#007aff" onclick="setColor('#007aff')"></div>
-      <div class="color-dot" style="background:#34c759" onclick="setColor('#34c759')"></div>
-      <div class="color-dot" style="background:#ffcc00" onclick="setColor('#ffcc00')"></div>
-      <button onclick="setColor('#ffffff')" style="padding:6px 10px;">Silgi</button>
-    </div>
-    <canvas id="board"></canvas>
-    <div class="row">
-      <button onclick="clearBoard()" style="background:#ff4d6d; flex:1;">Temizle</button>
-      <button onclick="saveDrawing()" style="background:#34c759; flex:1;">İndir</button>
-    </div>
+  <h3 id="skor">Sen: 0 | Bot: 0</h3>
+  <p id="durum" style="color:#ffd166;font-weight:bold">Hamleni seç!</p>
+  <div>
+    <button class="big" onclick="oyna('tas')">✊</button>
+    <button class="big" onclick="oyna('kagit')">✋</button>
+    <button class="big" onclick="oyna('makas')">✌️</button>
   </div>
+</div>
 
-  <script>
-    function openGame(game) {
-      document.getElementById('cardRps').classList.toggle('active', game === 'rps');
-      document.getElementById('cardDraw').classList.toggle('active', game === 'draw');
-      document.getElementById('panelRps').classList.toggle('active', game === 'rps');
-      document.getElementById('panelDraw').classList.toggle('active', game === 'draw');
-      if (game === 'draw') resizeCanvas();
-    }
+<div id="b2" class="box">
+  <div>
+    <span class="c" style="background:#000" onclick="renk='#000'"></span>
+    <span class="c" style="background:#f00" onclick="renk='#f00'"></span>
+    <span class="c" style="background:#07f" onclick="renk='#07f'"></span>
+    <span class="c" style="background:#0c4" onclick="renk='#0c4'"></span>
+    <span class="c" style="background:#fc0" onclick="renk='#fc0'"></span>
+    <span class="c" style="background:#fff" onclick="renk='#fff'"></span>
+  </div>
+  <div id="grid"></div>
+  <button onclick="temizle()" style="background:#f46;width:100%">Tahtayı Temizle</button>
+</div>
 
-    let mode = 'bot', level = 1, p1Score = 0, p2Score = 0, pvpTurn = 1, p1Choice = null;
-    const icons = { tas: '✊ Taş', kagit: '✋ Kağıt', makas: '✌️ Makas' };
-    const counter = { tas: 'kagit', kagit: 'makas', makas: 'tas' };
+<script>
+function ac(n) {
+  document.getElementById('t1').className = n==1 ? 'tab active' : 'tab';
+  document.getElementById('t2').className = n==2 ? 'tab active' : 'tab';
+  document.getElementById('b1').className = n==1 ? 'box active' : 'box';
+  document.getElementById('b2').className = n==2 ? 'box active' : 'box';
+}
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById('btnBot').classList.toggle('active', m === 'bot');
-      document.getElementById('btnPvp').classList.toggle('active', m === 'pvp');
-      document.getElementById('levelBox').style.display = m === 'bot' ? 'flex' : 'none';
-      document.getElementById('p1Name').innerText = m === 'bot' ? 'Sen' : '1. Oyuncu';
-      document.getElementById('p2Name').innerText = m === 'bot' ? 'Bot' : '2. Oyuncu';
-      resetGame();
-    }
+let oyunModu = 1, seviye = 1, s1 = 0, s2 = 0, ilkSecim = null;
+const yener = { tas:'makas', kagit:'tas', makas:'kagit' };
+const ad = { tas:'Taş', kagit:'Kağıt', makas:'Makas' };
 
-    function setLevel(l) {
-      level = l;
-      [1, 2, 3].forEach(i => document.getElementById('lvl' + i).classList.toggle('active', i === l));
-      resetGame();
-    }
+function mod(m) {
+  oyunModu = m; s1 = 0; s2 = 0; ilkSecim = null;
+  document.getElementById('m1').className = m==1 ? 'on' : '';
+  document.getElementById('m2').className = m==2 ? 'on' : '';
+  document.getElementById('lv').style.display = m==1 ? 'block' : 'none';
+  guncelle();
+}
 
-    function getBotMove(playerMove) {
-      const moves = ['tas', 'kagit', 'makas'];
-      if (level === 1) return Math.random() < 0.3 ? moves.find(m => counter[m] === playerMove) : moves[Math.floor(Math.random() * 3)];
-      if (level === 2) return moves[Math.floor(Math.random() * 3)];
-      return Math.random() < 0.65 ? counter[playerMove] : moves[Math.floor(Math.random() * 3)];
-    }
+function sev(s) {
+  seviye = s;
+  [1,2,3].forEach(i => document.getElementById('l'+i).className = i==s ? 'on' : '');
+}
 
-    function play(choice) {
-      if (mode === 'bot') {
-        resolveRound(choice, getBotMove(choice), 'Sen', 'Bot');
-      } else {
-        if (pvpTurn === 1) {
-          p1Choice = choice; pvpTurn = 2;
-          document.getElementById('status').innerText = "1. Oyuncu seçti! Sıra 2. Oyuncuda.";
-          document.getElementById('detail').innerText = "Seçim gizlendi 🔒";
-        } else {
-          resolveRound(p1Choice, choice, '1. Oyuncu', '2. Oyuncu');
-          pvpTurn = 1; p1Choice = null;
-        }
-      }
-    }
+function oyna(sec) {
+  const secenekler = ['tas','kagit','makas'];
+  if (oyunModu == 1) {
+    let bot;
+    if (seviye == 1) bot = Math.random() < 0.4 ? yener[sec] : secenekler[Math.floor(Math.random()*3)];
+    else if (seviye == 2) bot = secenekler[Math.floor(Math.random()*3)];
+    else bot = Math.random() < 0.65 ? secenekler.find(x => yener[x]==sec) : secenekler[Math.floor(Math.random()*3)];
+    sonuc(sec, bot);
+  } else {
+    if (!ilkSecim) { ilkSecim = sec; document.getElementById('durum').innerText = '1. Oyuncu seçti, sıra 2. Oyuncuda!'; }
+    else { sonuc(ilkSecim, sec); ilkSecim = null; }
+  }
+}
 
-    function resolveRound(c1, c2, n1, n2) {
-      document.getElementById('detail').innerText = `${n1}: ${icons[c1]} vs ${n2}: ${icons[c2]}`;
-      if (c1 === c2) document.getElementById('status').innerText = "🤝 Berabere!";
-      else if (counter[c2] === c1) {
-        p1Score++; document.getElementById('p1Score').innerText = p1Score;
-        document.getElementById('status').innerText = `🎉 ${n1} Kazandı!`;
-      } else {
-        p2Score++; document.getElementById('p2Score').innerText = p2Score;
-        document.getElementById('status').innerText = `🔥 ${n2} Kazandı!`;
-      }
-    }
+function sonuc(a, b) {
+  let yazi = `${ad[a]} vs ${ad[b]} -> `;
+  if (a == b) yazi += 'Berabere!';
+  else if (yener[a] == b) { s1++; yazi += '1. Taraf Kazandı!'; }
+  else { s2++; yazi += '2. Taraf Kazandı!'; }
+  document.getElementById('durum').innerText = yazi;
+  guncelle();
+}
 
-    function resetGame() {
-      p1Score = 0; p2Score = 0; pvpTurn = 1; p1Choice = null;
-      document.getElementById('p1Score').innerText = '0';
-      document.getElementById('p2Score').innerText = '0';
-      document.getElementById('detail').innerText = '';
-      document.getElementById('status').innerText = mode === 'bot' ? 'Hamleni seç!' : '1. Oyuncu hamlesini seçsin!';
-    }
+function guncelle() {
+  document.getElementById('skor').innerText = (oyunModu==1 ? `Sen: ${s1} | Bot: ${s2}` : `1. Oyuncu: ${s1} | 2. Oyuncu: ${s2}`);
+}
 
-    const canvas = document.getElementById('board');
-    const ctx = canvas.getContext('2d');
-    let painting = false, brushColor = '#000000', brushSize = 4;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function setColor(c) {
-      brushColor = c;
-      brushSize = (c === '#ffffff') ? 18 : 4;
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function startDraw(e) {
-      painting = true;
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-    }
-
-    function draw(e) {
-      if (!painting) return;
-      e.preventDefault();
-      const pos = getPos(e);
-      ctx.lineWidth = brushSize;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = brushColor;
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-    }
-
-    function endDraw() { painting = false; ctx.beginPath(); }
-
-    canvas.addEventListener('mousedown', startDraw);
-    canvas.addEventListener('mousemove', draw);
-    canvas.addEventListener('mouseup', endDraw);
-    canvas.addEventListener('touchstart', startDraw);
-    canvas.addEventListener('touchmove', draw);
-    canvas.addEventListener('touchend', endDraw);
-
-    function clearBoard() {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function saveDrawing() {
-      const link = document.createElement('a');
-      link.download = 'cizimim.png';
-      link.href = canvas.toDataURL();
+let renk = '#000', basili = false;
+const grid = document.getElementById('grid');
+for (let i = 0; i < 400; i++) {
+  let d = document.createElement('div');
+  d.className = 'px';
+  d.onmousedown = () => { basili = true; d.style.background = renk; };
+  d.onmouseover = () => { if (basili) d.style.background = renk; };
+  d.ontouchstart = (e) => { e.preventDefault(); d.style.background = renk; };
+  grid.appendChild(d);
+}
+window.onmouseup = () => basili = false;
+grid.ontouchmove = (e) => {
+  e.preventDefault();
+  let t = e.touches[0];
+  let el = document.elementFromPoint(t.clientX, t.clientY);
+  if (el && el.className == 'px') el.style.background = renk;
+};
+function temizle() { document.querySelectorAll('.px').forEach(x => x.style.background = '#fff'); }
+</script>
+</body>
+</html>
