@@ -2,132 +2,164 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eglence Merkezi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pixel Board</title>
 <style>
-  body { font-family: sans-serif; background: #161623; color: #fff; text-align: center; margin: 0; padding: 12px; }
-  .tabs { display: flex; gap: 10px; max-width: 480px; margin: 0 auto 15px; }
-  .tab { flex: 1; padding: 14px; background: #2c2c44; border-radius: 12px; font-weight: bold; cursor: pointer; border: 2px solid transparent; }
-  .tab.active { border-color: #00d2ff; background: #1e3a5f; }
-  .box { display: none; max-width: 480px; margin: auto; background: #222236; padding: 15px; border-radius: 14px; }
-  .box.active { display: block; }
-  button { padding: 10px 14px; border: none; border-radius: 8px; background: #3a3a55; color: #fff; font-weight: bold; margin: 3px; cursor: pointer; }
-  button.on { background: #00d2ff; color: #000; }
-  .big { font-size: 32px; padding: 12px 18px; }
-  #grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; background: #444; width: 100%; aspect-ratio: 1; margin: 12px 0; touch-action: none; }
-  .px { background: #fff; width: 100%; height: 100%; }
-  .c { width: 28px; height: 28px; border-radius: 50%; display: inline-block; border: 2px solid #fff; margin: 2px; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body { margin: 0; overflow: hidden; font-family: sans-serif; background: #1a1a1a; }
+  .top-left { position: fixed; top: 12px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
+  .badge { background: #fff; color: #222; padding: 6px 12px; border-radius: 10px; font-weight: bold; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+  .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
+  .chat-btn { position: fixed; top: 12px; right: 12px; z-index: 10; width: 46px; height: 46px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); cursor: pointer; }
+  .chat-box { display: none; position: fixed; top: 68px; left: 12px; right: 12px; max-width: 400px; margin-left: auto; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 20; flex-direction: column; overflow: hidden; }
+  .chat-box.open { display: flex; }
+  .chat-header { padding: 12px 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; font-weight: bold; }
+  .chat-msgs { height: 220px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; background: #f9fafb; }
+  .msg { background: #fff; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #2563eb; word-break: break-word; }
+  .chat-input { display: flex; padding: 8px; border-top: 1px solid #eee; gap: 6px; background: #fff; }
+  .chat-input input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+  .chat-input button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+  #viewport { width: 100vw; height: 100vh; overflow: hidden; background: #e5e7eb; touch-action: none; position: relative; }
+  canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; background: #ffffff; }
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px; box-shadow: 0 -4px 15px rgba(0,0,0,0.15); z-index: 10; }
+  .palette { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; justify-content: center; }
+  .swatch { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #d1d5db; flex-shrink: 0; cursor: pointer; }
+  .swatch.active { border: 3px solid #000; transform: scale(1.1); }
+  .place-btn { width: 100%; background: #ff4500; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<div class="tabs">
-  <div id="t1" class="tab active" onclick="ac(1)">✊ Taş Kağıt Makas</div>
-  <div id="t2" class="tab" onclick="ac(2)">🎨 Piksel Tahtası</div>
+<div class="top-left">
+  <div class="badge"><span class="dot"></span> Canlı</div>
+  <div class="badge">👥 1 kişi</div>
 </div>
 
-<div id="b1" class="box active">
-  <div>
-    <button id="m1" class="on" onclick="mod(1)">Bot</button>
-    <button id="m2" onclick="mod(2)">2 Kişi</button>
+<button class="chat-btn" onclick="toggleChat()">💬</button>
+
+<div id="chatBox" class="chat-box">
+  <div class="chat-header">
+    <span>Sohbet</span>
+    <div>
+      <span onclick="clearChat()" style="color:#ef4444; font-size:13px; margin-right:12px; cursor:pointer;">Sıfırla</span>
+      <span onclick="toggleChat()" style="cursor:pointer; font-size:18px;">✕</span>
+    </div>
   </div>
-  <div id="lv">
-    <button id="l1" class="on" onclick="sev(1)">Kolay</button>
-    <button id="l2" onclick="sev(2)">Orta</button>
-    <button id="l3" onclick="sev(3)">Zor</button>
-  </div>
-  <h3 id="skor">Sen: 0 | Bot: 0</h3>
-  <p id="durum" style="color:#ffd166;font-weight:bold">Hamleni seç!</p>
-  <div>
-    <button class="big" onclick="oyna('tas')">✊</button>
-    <button class="big" onclick="oyna('kagit')">✋</button>
-    <button class="big" onclick="oyna('makas')">✌️</button>
+  <div id="chatMsgs" class="chat-msgs"></div>
+  <div class="chat-input">
+    <input id="msgInput" type="text" placeholder="Mesaj yaz...">
+    <button onclick="sendMsg()">Gönder</button>
   </div>
 </div>
 
-<div id="b2" class="box">
-  <div>
-    <span class="c" style="background:#000" onclick="renk='#000'"></span>
-    <span class="c" style="background:#f00" onclick="renk='#f00'"></span>
-    <span class="c" style="background:#07f" onclick="renk='#07f'"></span>
-    <span class="c" style="background:#0c4" onclick="renk='#0c4'"></span>
-    <span class="c" style="background:#fc0" onclick="renk='#fc0'"></span>
-    <span class="c" style="background:#fff" onclick="renk='#fff'"></span>
-  </div>
-  <div id="grid"></div>
-  <button onclick="temizle()" style="background:#f46;width:100%">Tahtayı Temizle</button>
+<div id="viewport"><canvas id="canvas"></canvas></div>
+
+<div class="bottom-bar">
+  <div id="palette" class="palette"></div>
+  <button id="placeBtn" class="place-btn" onclick="placePixel()">Pikseli koy (500, 500)</button>
 </div>
 
 <script>
-function ac(n) {
-  document.getElementById('t1').className = n==1 ? 'tab active' : 'tab';
-  document.getElementById('t2').className = n==2 ? 'tab active' : 'tab';
-  document.getElementById('b1').className = n==1 ? 'box active' : 'box';
-  document.getElementById('b2').className = n==2 ? 'box active' : 'box';
-}
+  const SIZE = 1000;
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = SIZE; canvas.height = SIZE;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, SIZE, SIZE);
 
-let oyunModu = 1, seviye = 1, s1 = 0, s2 = 0, ilkSecim = null;
-const yener = { tas:'makas', kagit:'tas', makas:'kagit' };
-const ad = { tas:'Taş', kagit:'Kağıt', makas:'Makas' };
+  let saved = JSON.parse(localStorage.getItem('myPixels') || '{}');
+  Object.keys(saved).forEach(k => {
+    const [x, y] = k.split('_').map(Number);
+    ctx.fillStyle = saved[k]; ctx.fillRect(x, y, 1, 1);
+  });
 
-function mod(m) {
-  oyunModu = m; s1 = 0; s2 = 0; ilkSecim = null;
-  document.getElementById('m1').className = m==1 ? 'on' : '';
-  document.getElementById('m2').className = m==2 ? 'on' : '';
-  document.getElementById('lv').style.display = m==1 ? 'block' : 'none';
-  guncelle();
-}
+  let scale = 8, offsetX = -3800, offsetY = -3800, selX = 500, selY = 500;
+  const colors = ['#ffffff', '#e5e7eb', '#6b7280', '#111827', '#f9a8d4', '#ef4444', '#f59e0b', '#92400e', '#eab308', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6'];
+  let activeColor = '#ef4444';
 
-function sev(s) {
-  seviye = s;
-  [1,2,3].forEach(i => document.getElementById('l'+i).className = i==s ? 'on' : '');
-}
+  const palDiv = document.getElementById('palette');
+  colors.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'swatch' + (c === activeColor ? ' active' : '');
+    d.style.background = c;
+    d.onclick = () => {
+      activeColor = c;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      d.classList.add('active');
+    };
+    palDiv.appendChild(d);
+  });
 
-function oyna(sec) {
-  const secenekler = ['tas','kagit','makas'];
-  if (oyunModu == 1) {
-    let bot;
-    if (seviye == 1) bot = Math.random() < 0.4 ? yener[sec] : secenekler[Math.floor(Math.random()*3)];
-    else if (seviye == 2) bot = secenekler[Math.floor(Math.random()*3)];
-    else bot = Math.random() < 0.65 ? secenekler.find(x => yener[x]==sec) : secenekler[Math.floor(Math.random()*3)];
-    sonuc(sec, bot);
-  } else {
-    if (!ilkSecim) { ilkSecim = sec; document.getElementById('durum').innerText = '1. Oyuncu seçti, sıra 2. Oyuncuda!'; }
-    else { sonuc(ilkSecim, sec); ilkSecim = null; }
+  function updateTransform() {
+    canvas.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    canvas.style.transformOrigin = '0 0';
+    document.getElementById('placeBtn').innerText = `Pikseli koy (${selX}, ${selY})`;
   }
-}
+  updateTransform();
 
-function sonuc(a, b) {
-  let yazi = `${ad[a]} vs ${ad[b]} -> `;
-  if (a == b) yazi += 'Berabere!';
-  else if (yener[a] == b) { s1++; yazi += '1. Taraf Kazandı!'; }
-  else { s2++; yazi += '2. Taraf Kazandı!'; }
-  document.getElementById('durum').innerText = yazi;
-  guncelle();
-}
+  function placePixel() {
+    ctx.fillStyle = activeColor;
+    ctx.fillRect(selX, selY, 1, 1);
+    saved[`${selX}_${selY}`] = activeColor;
+    localStorage.setItem('myPixels', JSON.stringify(saved));
+  }
 
-function guncelle() {
-  document.getElementById('skor').innerText = (oyunModu==1 ? `Sen: ${s1} | Bot: ${s2}` : `1. Oyuncu: ${s1} | 2. Oyuncu: ${s2}`);
-}
+  const vp = document.getElementById('viewport');
+  let isDragging = false, startX, startY, initialDist = null, initialScale = scale;
 
-let renk = '#000', basili = false;
-const grid = document.getElementById('grid');
-for (let i = 0; i < 400; i++) {
-  let d = document.createElement('div');
-  d.className = 'px';
-  d.onmousedown = () => { basili = true; d.style.background = renk; };
-  d.onmouseover = () => { if (basili) d.style.background = renk; };
-  d.ontouchstart = (e) => { e.preventDefault(); d.style.background = renk; };
-  grid.appendChild(d);
-}
-window.onmouseup = () => basili = false;
-grid.ontouchmove = (e) => {
-  e.preventDefault();
-  let t = e.touches[0];
-  let el = document.elementFromPoint(t.clientX, t.clientY);
-  if (el && el.className == 'px') el.style.background = renk;
-};
-function temizle() { document.querySelectorAll('.px').forEach(x => x.style.background = '#fff'); }
+  vp.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      startX = e.touches[0].clientX - offsetX;
+      startY = e.touches[0].clientY - offsetY;
+      selX = Math.max(0, Math.min(SIZE - 1, Math.floor((e.touches[0].clientX - offsetX) / scale)));
+      selY = Math.max(0, Math.min(SIZE - 1, Math.floor((e.touches[0].clientY - offsetY) / scale)));
+      updateTransform();
+    } else if (e.touches.length === 2) {
+      isDragging = false;
+      initialDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      initialScale = scale;
+    }
+  });
+
+  vp.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1 && isDragging) {
+      offsetX = e.touches[0].clientX - startX;
+      offsetY = e.touches[0].clientY - startY;
+      updateTransform();
+    } else if (e.touches.length === 2 && initialDist) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      scale = Math.max(1, Math.min(30, initialScale * (dist / initialDist)));
+      updateTransform();
+    }
+  });
+
+  vp.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.clientX - offsetX;
+    startY = e.clientY - offsetY;
+    selX = Math.max(0, Math.min(SIZE - 1, Math.floor((e.clientX - offsetX) / scale)));
+    selY = Math.max(0, Math.min(SIZE - 1, Math.floor((e.clientY - offsetY) / scale)));
+    updateTransform();
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    offsetX = e.clientX - startX;
+    offsetY = e.clientY - startY;
+    updateTransform();
+  });
+  window.addEventListener('mouseup', () => isDragging = false);
+
+  function toggleChat() { document.getElementById('chatBox').classList.toggle('open'); }
+  function sendMsg() {
+    const inp = document.getElementById('msgInput');
+    if (!inp.value.trim()) return;
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.innerHTML = `<strong>Sen:</strong> ${inp.value}`;
+    document.getElementById('chatMsgs').appendChild(div);
+    inp.value = '';
+  }
+  function clearChat() { document.getElementById('chatMsgs').innerHTML = ''; }
 </script>
 </body>
 </html>
