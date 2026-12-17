@@ -3,194 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pixel Board - Canlı</title>
+<title>Pixel Board</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body { margin: 0; overflow: hidden; font-family: sans-serif; background: #0d0d0d; }
-  .top-left { position: fixed; top: 12px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
-  .badge { background: #fff; color: #111; padding: 6px 12px; border-radius: 10px; font-weight: bold; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
-  .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
-  .chat-btn { position: fixed; top: 12px; right: 12px; z-index: 10; width: 46px; height: 46px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); cursor: pointer; }
-  .chat-box { display: none; position: fixed; top: 68px; left: 12px; right: 12px; max-width: 400px; margin-left: auto; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); z-index: 20; flex-direction: column; overflow: hidden; }
-  .chat-box.open { display: flex; }
-  .chat-header { padding: 12px 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #111; }
-  .chat-msgs { height: 220px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; background: #f9fafb; color: #111; }
-  .msg { background: #fff; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #2563eb; word-break: break-word; }
-  .chat-input { display: flex; padding: 8px; border-top: 1px solid #eee; gap: 6px; background: #fff; }
-  .chat-input input { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; outline: none; user-select: text; -webkit-user-select: text; }
-  .chat-input button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-  #viewport { width: 100vw; height: 100vh; overflow: hidden; background: #0d0d0d; touch-action: none; position: relative; }
-  #boardWrap { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
-  canvas { display: block; image-rendering: pixelated; background: #ffffff; box-shadow: 0 0 0 2px #444; }
-  #cursor { position: absolute; width: 1px; height: 1px; box-shadow: inset 0 0 0 0.14px rgba(0,0,0,0.6), 0 0 0 0.08px rgba(255,255,255,0.8); background: transparent; pointer-events: none; z-index: 5; }
-  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px; box-shadow: 0 -4px 15px rgba(0,0,0,0.3); z-index: 10; }
-  .palette { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; justify-content: center; }
-  .swatch { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #d1d5db; flex-shrink: 0; cursor: pointer; }
-  .swatch.active { border: 3px solid #000; transform: scale(1.1); }
-  .place-btn { width: 100%; background: #ff4500; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+  body{margin:0;overflow:hidden;font-family:sans-serif;background:#0d0d0d}
+  .tl{position:fixed;top:12px;left:12px;z-index:10;display:flex;flex-direction:column;gap:6px}
+  .bg{background:#fff;color:#111;padding:6px 12px;border-radius:10px;font-weight:bold;font-size:13px;display:inline-flex;align-items:center;gap:6px;width:fit-content}
+  .dot{width:8px;height:8px;background:#22c55e;border-radius:50%}
+  .cb{position:fixed;top:12px;right:12px;z-index:10;width:46px;height:46px;border-radius:50%;background:#2563eb;color:#fff;border:none;font-size:22px}
+  .cx{display:none;position:fixed;top:68px;left:12px;right:12px;max-width:380px;margin-left:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:20;flex-direction:column;overflow:hidden}
+  .cx.open{display:flex}
+  .ch{padding:10px 14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+  .cm{height:200px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:14px;background:#f9fafb}
+  .msg{background:#fff;padding:6px 10px;border-radius:8px;border-left:3px solid #2563eb;word-break:break-word}
+  .ci{display:flex;padding:8px;border-top:1px solid #eee;gap:6px}
+  .ci input,.nk{padding:8px;border:1px solid #ccc;border-radius:8px;outline:none;user-select:text;-webkit-user-select:text}
+  .ci input{flex:1}
+  .ci button{background:#2563eb;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}
+  #vp{position:fixed;inset:0;overflow:hidden;background:#0d0d0d;touch-action:none}
+  #wr{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
+  canvas{display:block;image-rendering:pixelated;background:#fff}
+  #cur{position:absolute;width:1px;height:1px;border:0.08px solid #000;background:none;pointer-events:none;z-index:5}
+  .bb{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;z-index:10}
+  .pal{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;justify-content:center}
+  .sw{width:32px;height:32px;border-radius:8px;border:2px solid #ccc;flex-shrink:0}
+  .sw.on{border:3px solid #000;transform:scale(1.1)}
+  .pb{width:100%;background:#ff4500;color:#fff;border:none;padding:13px;border-radius:10px;font-size:16px;font-weight:bold}
 </style>
 </head>
 <body>
-
-<div class="top-left">
-  <div class="badge"><span class="dot"></span> Canlı</div>
-  <div class="badge">👥 <span id="onlineCount">1</span> kişi</div>
+<div class="tl">
+  <div class="bg"><span class="dot"></span> Canlı</div>
+  <div class="bg">👥 <span id="cnt">1</span> kişi</div>
 </div>
-
-<button class="chat-btn" onclick="toggleChat()">💬</button>
-
-<div id="chatBox" class="chat-box">
-  <div class="chat-header">
-    <span>Sohbet (<span id="myNickLabel" onclick="changeNick()" style="color:#2563eb;text-decoration:underline;cursor:pointer">İsim</span>)</span>
+<button class="cb" onclick="document.getElementById('cx').classList.toggle('open')">💬</button>
+<div id="cx" class="cx">
+  <div class="ch">
+    <input id="nk" class="nk" style="width:130px;padding:4px 8px" placeholder="Adın...">
     <div>
-      <span onclick="clearChat()" style="color:#ef4444;font-size:13px;margin-right:12px;cursor:pointer">Sıfırla</span>
-      <span onclick="toggleChat()" style="cursor:pointer;font-size:18px">✕</span>
+      <span onclick="clrChat()" style="color:#ef4444;font-size:13px;margin-right:10px">Sıfırla</span>
+      <span onclick="document.getElementById('cx').classList.remove('open')" style="font-size:18px">✕</span>
     </div>
   </div>
-  <div id="chatMsgs" class="chat-msgs"></div>
-  <div class="chat-input">
-    <input id="msgInput" type="text" placeholder="Mesaj yaz..." maxlength="120" onkeydown="if(event.key==='Enter')sendMsg()">
-    <button onclick="sendMsg()">Gönder</button>
+  <div id="cm" class="cm"></div>
+  <div class="ci">
+    <input id="mi" placeholder="Mesaj yaz..." maxlength="100">
+    <button onclick="snd()">Gönder</button>
   </div>
 </div>
-
-<div id="viewport">
-  <div id="boardWrap">
-    <canvas id="canvas"></canvas>
-    <div id="cursor"></div>
-  </div>
+<div id="vp"><div id="wr"><canvas id="cv"></canvas><div id="cur"></div></div></div>
+<div class="bb">
+  <div id="pal" class="pal"></div>
+  <button id="pb" class="pb" onclick="put()">Pikseli koy (500, 500)</button>
 </div>
-
-<div class="bottom-bar">
-  <div id="palette" class="palette"></div>
-  <button id="placeBtn" class="place-btn" onclick="placePixel()">Pikseli koy (500, 500)</button>
-</div>
-
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, set, onChildAdded, onChildChanged, onValue, push, remove, onDisconnect } from "https://gstatic.com";
-
-  const app = initializeApp({ databaseURL: "https://firebaseio.com" });
-  const db = getDatabase(app);
-
-  const SIZE = 1000;
-  const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
-  const wrap = document.getElementById('boardWrap');
-  const cursor = document.getElementById('cursor');
-  canvas.width = SIZE; canvas.height = SIZE;
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, SIZE, SIZE);
-
-  let scale = 6;
-  let offsetX = (window.innerWidth - SIZE * scale) / 2;
-  let offsetY = (window.innerHeight - SIZE * scale) / 2 - 40;
-  let selX = 500, selY = 500;
-
-  const colors = ['#ffffff','#e5e7eb','#6b7280','#111827','#f9a8d4','#ef4444','#f59e0b','#92400e','#eab308','#84cc16','#10b981','#06b6d4','#3b82f6','#8b5cf6'];
-  let activeColor = '#ef4444';
-
-  const palDiv = document.getElementById('palette');
-  colors.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'swatch' + (c === activeColor ? ' active' : '');
-    d.style.background = c;
-    d.onclick = () => {
-      activeColor = c;
-      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-      d.classList.add('active');
-    };
-    palDiv.appendChild(d);
+  import{initializeApp}from"https://gstatic.com";
+  import{getDatabase,ref,set,onChildAdded,onChildChanged,onValue,push,remove,onDisconnect}from"https://gstatic.com";
+  const db=getDatabase(initializeApp({databaseURL:"https://firebaseio.com"}));
+  const S=1000,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wr=document.getElementById('wr'),cur=document.getElementById('cur');
+  cv.width=S;cv.height=S;ctx.fillStyle='#fff';ctx.fillRect(0,0,S,S);
+  let sc=6,ox=(innerWidth-S*sc)/2,oy=(innerHeight-S*sc)/2-40,sx=500,sy=500,col='#ef4444';
+  const cols=['#fff','#e5e7eb','#6b7280','#111827','#f9a8d4','#ef4444','#f59e0b','#92400e','#eab308','#84cc16','#10b981','#06b6d4','#3b82f6','#8b5cf6'];
+  cols.forEach(c=>{
+    const d=document.createElement('div');d.className='sw'+(c==col?' on':'');d.style.background=c;
+    d.onclick=()=>{col=c;document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));d.classList.add('on')};
+    document.getElementById('pal').appendChild(d);
   });
-
-  function updateView() {
-    wrap.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
-    cursor.style.left = selX + 'px';
-    cursor.style.top = selY + 'px';
-    document.getElementById('placeBtn').innerText = `Pikseli koy (${selX}, ${selY})`;
+  function upd(){
+    wr.style.transform=`translate3d(${ox}px,${oy}px,0) scale(${sc})`;
+    cur.style.left=sx+'px';cur.style.top=sy+'px';
+    document.getElementById('pb').innerText=`Pikseli koy (${sx}, ${sy})`;
   }
-  updateView();
-
-  const pixelsRef = ref(db, 'board_pixels');
-  const drawPx = (snap) => {
-    const [x, y] = snap.key.split('_').map(Number);
-    if (!isNaN(x) && !isNaN(y)) { ctx.fillStyle = snap.val(); ctx.fillRect(x, y, 1, 1); }
-  };
-  onChildAdded(pixelsRef, drawPx);
-  onChildChanged(pixelsRef, drawPx);
-
-  window.placePixel = () => {
-    ctx.fillStyle = activeColor; ctx.fillRect(selX, selY, 1, 1);
-    set(ref(db, `board_pixels/${selX}_${selY}`), activeColor);
-  };
-
-  const vp = document.getElementById('viewport');
-  let isDrag = false, moved = false, startX, startY, downX, downY, initDist = null, initScale = scale;
-
-  function handleTap(cx, cy) {
-    const x = Math.floor((cx - offsetX) / scale);
-    const y = Math.floor((cy - offsetY) / scale);
-    if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) {
-      if (selX === x && selY === y) window.placePixel();
-      else { selX = x; selY = y; updateView(); }
-    }
+  upd();
+  const pxRef=ref(db,'px');
+  const drw=s=>{const[x,y]=s.key.split('_').map(Number);if(!isNaN(x)){ctx.fillStyle=s.val();ctx.fillRect(x,y,1,1)}};
+  onChildAdded(pxRef,drw);onChildChanged(pxRef,drw);
+  window.put=()=>{ctx.fillStyle=col;ctx.fillRect(sx,sy,1,1);set(ref(db,`px/${sx}_${sy}`),col)};
+  const vp=document.getElementById('vp');
+  let dr=0,mv=0,stX,stY,dnX,dnY,idst=0,isc=sc,iox=ox,ioy=oy,imx=0,imy=0;
+  function tap(cx,cy){
+    const x=Math.floor((cx-ox)/sc),y=Math.floor((cy-oy)/sc);
+    if(x>=0&&x<S&&y>=0&&y<S){if(sx==x&&sy==y)put();else{sx=x;sy=y;upd()}}
   }
-
-  vp.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      isDrag = true; moved = false;
-      downX = e.touches[0].clientX; downY = e.touches[0].clientY;
-      startX = downX - offsetX; startY = downY - offsetY;
-    } else if (e.touches.length === 2) {
-      isDrag = false; moved = true;
-      initDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      initScale = scale;
+  vp.addEventListener('touchstart',e=>{
+    if(e.touches.length==1){dr=1;mv=0;dnX=e.touches[0].clientX;dnY=e.touches[0].clientY;stX=dnX-ox;stY=dnY-oy}
+    else if(e.touches.length==2){
+      dr=0;mv=1;const t0=e.touches[0],t1=e.touches[1];
+      idst=Math.hypot(t0.clientX-t1.clientX,t0.clientY-t1.clientY);
+      isc=sc;iox=ox;ioy=oy;imx=(t0.clientX+t1.clientX)/2;imy=(t0.clientY+t1.clientY)/2;
     }
   });
-
-  vp.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1 && isDrag) {
-      if (Math.hypot(e.touches[0].clientX - downX, e.touches[0].clientY - downY) > 6) moved = true;
-      offsetX = e.touches[0].clientX - startX;
-      offsetY = e.touches[0].clientY - startY;
-      updateView();
-    } else if (e.touches.length === 2 && initDist) {
-      moved = true;
-      const t0 = e.touches[0], t1 = e.touches[1];
-      const midX = (t0.clientX + t1.clientX) / 2;
-      const midY = (t0.clientY + t1.clientY) / 2;
-      const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-      const newScale = Math.max(0.4, Math.min(35, initScale * (dist / initDist)));
-      offsetX = midX - (midX - offsetX) * (newScale / scale);
-      offsetY = midY - (midY - offsetY) * (newScale / scale);
-      scale = newScale;
-      updateView();
+  vp.addEventListener('touchmove',e=>{
+    if(e.touches.length==1&&dr){
+      if(Math.hypot(e.touches[0].clientX-dnX,e.touches[0].clientY-dnY)>6)mv=1;
+      ox=e.touches[0].clientX-stX;oy=e.touches[0].clientY-stY;upd();
+    }else if(e.touches.length==2&&idst){
+      const t0=e.touches[0],t1=e.touches[1];
+      const dst=Math.hypot(t0.clientX-t1.clientX,t0.clientY-t1.clientY);
+      const nsc=Math.max(0.4,Math.min(35,isc*(dst/idst)));
+      const cmx=(t0.clientX+t1.clientX)/2,cmy=(t0.clientY+t1.clientY)/2;
+      ox=cmx-(imx-iox)*(nsc/isc);oy=cmy-(imy-ioy)*(nsc/isc);sc=nsc;upd();
     }
   });
-
-  vp.addEventListener('touchend', (e) => {
-    if (!moved && e.changedTouches.length === 1) handleTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    isDrag = false;
-    if (e.touches.length < 2) initDist = null;
+  vp.addEventListener('touchend',e=>{if(!mv&&e.changedTouches.length==1)tap(e.changedTouches[0].clientX,e.changedTouches[0].clientY);dr=0;if(e.touches.length<2)idst=0});
+  const uid='u'+Math.random().toString(36).slice(2,8),pr=ref(db,'on/'+uid);
+  set(pr,1);onDisconnect(pr).remove();
+  onValue(ref(db,'on'),s=>document.getElementById('cnt').innerText=s.exists()?Object.keys(s.val()).length:1);
+  const nkInp=document.getElementById('nk');
+  nkInp.value=localStorage.getItem('nk')||('Oyuncu'+Math.floor(100+Math.random()*900));
+  nkInp.onchange=()=>localStorage.setItem('nk',nkInp.value.trim()||'Anonim');
+  const chRef=ref(db,'ch');
+  window.snd=()=>{const i=document.getElementById('mi');if(!i.value.trim())return;push(chRef,{u:nkInp.value.trim()||'Anonim',t:i.value.trim()});i.value=''};
+  window.clrChat=()=>remove(chRef);
+  onValue(chRef,s=>{
+    const b=document.getElementById('cm');b.innerHTML='';
+    Object.values(s.val()||{}).forEach(m=>{if(m&&m.t){const d=document.createElement('div');d.className='msg';d.innerHTML=`<b>${m.u}:</b> ${m.t}`;b.appendChild(d)}});
+    b.scrollTop=b.scrollHeight;
   });
-
-  vp.addEventListener('mousedown', (e) => {
-    isDrag = true; moved = false; downX = e.clientX; downY = e.clientY;
-    startX = downX - offsetX; startY = downY - offsetY;
-  });
-  window.addEventListener('mousemove', (e) => {
-    if (!isDrag) return;
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) moved = true;
-    offsetX = e.clientX - startX; offsetY = e.clientY - startY;
-    updateView();
-  });
-  window.addEventListener('mouseup', (e) => { if (isDrag && !moved) handleTap(e.clientX, e.clientY); isDrag = false; });
-
-  const myId = 'u_' + Math.random().toString(36).substr(2, 7);
-  const myPres = ref(db, 'active_users/' + myId);
-  set(myPres, true); onDisconnect(myPres).remove();
-  onValue(ref(db, 'active_users'), (s) => { document.getElementById('onlineCount').innerText = s.exists() ? Object.keys(s.val()).length : 1; });
-
-  let myNick = localStorage.getItem('pixelNick') || ('Oyuncu' + Math.floor(100 + Math.random() * 900));
-  document.getElementById('myNickLabel').innerText = myNick;
-  window.changeNick = () => {
-    const n = prompt("Adın:", myNick);
+</script>
+</body>
+</html>
